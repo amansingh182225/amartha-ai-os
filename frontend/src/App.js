@@ -1,53 +1,736 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import React, { useState, useEffect, createContext, useContext } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import '@/App.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+// Auth Context
+const AuthContext = createContext(null);
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within AuthProvider');
+  }
+  return context;
+};
+
+const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    helloWorldApi();
+    const token = localStorage.getItem('token');
+    const userData = localStorage.getItem('user');
+    if (token && userData) {
+      setUser(JSON.parse(userData));
+    }
+    setLoading(false);
   }, []);
 
+  const login = (token, userData) => {
+    localStorage.setItem('token', token);
+    localStorage.setItem('user', JSON.stringify(userData));
+    setUser(userData);
+  };
+
+  const logout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setUser(null);
+  };
+
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
+    <AuthContext.Provider value={{ user, login, logout, loading }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+// Landing Page Component
+const LandingPage = () => {
+  const navigate = useNavigate();
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 text-white">
+      {/* Header */}
+      <header className="container mx-auto px-6 py-6 flex justify-between items-center">
+        <div className="flex items-center space-x-3">
+          <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-blue-500 rounded-lg flex items-center justify-center text-2xl font-bold">
+            A
+          </div>
+          <span className="text-2xl font-bold">AMARTHA.IO</span>
+        </div>
+        <div className="space-x-4">
+          <button
+            onClick={() => navigate('/login')}
+            className="px-6 py-2 border border-white rounded-lg hover:bg-white hover:text-purple-900 transition"
+            data-testid="landing-login-btn"
+          >
+            Login
+          </button>
+          <button
+            onClick={() => navigate('/register')}
+            className="px-6 py-2 bg-gradient-to-r from-green-400 to-blue-500 rounded-lg hover:opacity-90 transition"
+            data-testid="landing-register-btn"
+          >
+            Get Started
+          </button>
+        </div>
       </header>
+
+      {/* Hero Section */}
+      <section className="container mx-auto px-6 py-20 text-center">
+        <div className="max-w-4xl mx-auto space-y-6">
+          <h1 className="text-5xl md:text-7xl font-bold leading-tight" data-testid="landing-title">
+            WORLD'S FIRST
+            <br />
+            <span className="bg-gradient-to-r from-green-400 to-blue-500 text-transparent bg-clip-text">
+              SELF-EVOLVING AI
+            </span>
+            <br />
+            OPERATING SYSTEM
+          </h1>
+          <p className="text-xl md:text-2xl text-gray-300 max-w-2xl mx-auto">
+            One Platform. Every Industry. Autonomous Intelligence Network.
+          </p>
+          <div className="flex justify-center gap-4 pt-6">
+            <button
+              onClick={() => navigate('/register')}
+              className="px-8 py-4 bg-gradient-to-r from-green-400 to-blue-500 rounded-lg text-lg font-semibold hover:scale-105 transition"
+              data-testid="hero-cta-btn"
+            >
+              Start Free Trial (1 Day)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Modules Grid */}
+      <section className="container mx-auto px-6 py-20">
+        <h2 className="text-4xl font-bold text-center mb-12">7 Powerful AI Modules</h2>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {[
+            { name: 'HealthOS', icon: '🏥', desc: 'AI Health Analysis' },
+            { name: 'EduOS', icon: '📚', desc: 'Universal Learning' },
+            { name: 'BizOS', icon: '💼', desc: 'Business Intelligence' },
+            { name: 'CreatixOS', icon: '🎨', desc: 'Creative AI' },
+            { name: 'CyberOS', icon: '🔐', desc: 'Security Shield' },
+            { name: 'VoiceOS', icon: '📞', desc: 'AI Voice System' },
+            { name: 'MediaOS', icon: '🎬', desc: 'Media Automation' },
+          ].map((module, idx) => (
+            <div
+              key={idx}
+              className="bg-white/10 backdrop-blur-lg rounded-xl p-6 hover:bg-white/20 transition cursor-pointer"
+              data-testid={`module-card-${module.name.toLowerCase()}`}
+            >
+              <div className="text-5xl mb-3">{module.icon}</div>
+              <h3 className="text-xl font-bold mb-2">{module.name}</h3>
+              <p className="text-gray-300 text-sm">{module.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Bottom Lines */}
+      <section className="container mx-auto px-6 py-20 text-center border-t border-white/20">
+        <div className="max-w-3xl mx-auto space-y-4">
+          <p className="text-2xl font-bold">📌 Bottom Lines:</p>
+          <p className="text-3xl font-bold">The World's First Universal AI OS</p>
+          <p className="text-xl text-gray-300">MASTER CONCEPT</p>
+          <p className="text-lg">This is not a tool. This is a global AI system.</p>
+          <p className="text-xl">✨ friendly + powerful + trustable</p>
+          <p className="text-xl">🚀 One Platform. Every Industry.</p>
+          <p className="text-xl">🧠 Autonomous Intelligence Network</p>
+          <p className="text-lg text-gray-300 mt-6">
+            💡 If affordability is not the primary limit and your main identity is
+            AI-driven products + intelligence platform → Go with Amartha.io
+          </p>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="container mx-auto px-6 py-8 text-center text-gray-400 border-t border-white/20">
+        <p>&copy; 2025 Amartha.io - All Rights Reserved</p>
+      </footer>
     </div>
   );
 };
 
+// Register Component
+const RegisterPage = () => {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const [formData, setFormData] = useState({
+    full_name: '',
+    email: '',
+    mobile: '',
+    password: '',
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const response = await axios.post(`${API}/auth/register`, formData);
+      login(response.data.access_token, response.data.user);
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Registration failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 flex items-center justify-center px-6">
+      <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 w-full max-w-md">
+        <h2 className="text-3xl font-bold text-white mb-6 text-center" data-testid="register-title">Create Account</h2>
+        {error && (
+          <div className="bg-red-500/20 border border-red-500 text-red-200 px-4 py-3 rounded mb-4" data-testid="register-error">
+            {error}
+          </div>
+        )}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-white mb-2">Full Name</label>
+            <input
+              type="text"
+              required
+              value={formData.full_name}
+              onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+              className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Your full name"
+              data-testid="register-fullname-input"
+            />
+          </div>
+          <div>
+            <label className="block text-white mb-2">Email</label>
+            <input
+              type="email"
+              required
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="your@email.com"
+              data-testid="register-email-input"
+            />
+          </div>
+          <div>
+            <label className="block text-white mb-2">Mobile</label>
+            <input
+              type="tel"
+              required
+              value={formData.mobile}
+              onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
+              className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="+91 9876543210"
+              data-testid="register-mobile-input"
+            />
+          </div>
+          <div>
+            <label className="block text-white mb-2">Password</label>
+            <input
+              type="password"
+              required
+              value={formData.password}
+              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="••••••••"
+              data-testid="register-password-input"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3 bg-gradient-to-r from-green-400 to-blue-500 rounded-lg font-semibold text-white hover:opacity-90 transition disabled:opacity-50"
+            data-testid="register-submit-btn"
+          >
+            {loading ? 'Creating Account...' : 'Start Free Trial'}
+          </button>
+        </form>
+        <p className="text-white text-center mt-6">
+          Already have an account?{' '}
+          <button onClick={() => navigate('/login')} className="text-blue-300 hover:underline" data-testid="register-login-link">
+            Login
+          </button>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+// Login Component
+const LoginPage = () => {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const [formData, setFormData] = useState({ email: '', password: '' });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const response = await axios.post(`${API}/auth/login`, formData);
+      login(response.data.access_token, response.data.user);
+      if (response.data.user.role === 'admin') {
+        navigate('/admin');
+      } else {
+        navigate('/dashboard');
+      }
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Login failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 flex items-center justify-center px-6">
+      <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 w-full max-w-md">
+        <h2 className="text-3xl font-bold text-white mb-6 text-center" data-testid="login-title">Welcome Back</h2>
+        {error && (
+          <div className="bg-red-500/20 border border-red-500 text-red-200 px-4 py-3 rounded mb-4" data-testid="login-error">
+            {error}
+          </div>
+        )}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-white mb-2">Email</label>
+            <input
+              type="email"
+              required
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="your@email.com"
+              data-testid="login-email-input"
+            />
+          </div>
+          <div>
+            <label className="block text-white mb-2">Password</label>
+            <input
+              type="password"
+              required
+              value={formData.password}
+              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="••••••••"
+              data-testid="login-password-input"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3 bg-gradient-to-r from-green-400 to-blue-500 rounded-lg font-semibold text-white hover:opacity-90 transition disabled:opacity-50"
+            data-testid="login-submit-btn"
+          >
+            {loading ? 'Logging in...' : 'Login'}
+          </button>
+        </form>
+        <p className="text-white text-center mt-6">
+          Don't have an account?{' '}
+          <button onClick={() => navigate('/register')} className="text-blue-300 hover:underline" data-testid="login-register-link">
+            Register
+          </button>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+// Admin Login
+const AdminLoginPage = () => {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const [formData, setFormData] = useState({ username: '', password: '' });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const response = await axios.post(`${API}/admin/login`, formData);
+      login(response.data.access_token, response.data.user);
+      navigate('/admin');
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Admin login failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-black flex items-center justify-center px-6">
+      <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 w-full max-w-md border-2 border-yellow-500">
+        <div className="text-center mb-6">
+          <div className="text-4xl mb-2">👑</div>
+          <h2 className="text-3xl font-bold text-white" data-testid="admin-login-title">Admin Access</h2>
+          <p className="text-gray-300 text-sm mt-2">Amartha.io Control Panel</p>
+        </div>
+        {error && (
+          <div className="bg-red-500/20 border border-red-500 text-red-200 px-4 py-3 rounded mb-4" data-testid="admin-login-error">
+            {error}
+          </div>
+        )}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-white mb-2">Username</label>
+            <input
+              type="text"
+              required
+              value={formData.username}
+              onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+              className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              placeholder="admin@amartha.io"
+              data-testid="admin-username-input"
+            />
+          </div>
+          <div>
+            <label className="block text-white mb-2">Password</label>
+            <input
+              type="password"
+              required
+              value={formData.password}
+              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              placeholder="••••••••"
+              data-testid="admin-password-input"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg font-semibold text-white hover:opacity-90 transition disabled:opacity-50"
+            data-testid="admin-login-submit-btn"
+          >
+            {loading ? 'Authenticating...' : 'Access Admin Panel'}
+          </button>
+        </form>
+        <p className="text-gray-400 text-center text-xs mt-6">
+          Default: admin@amartha.io / Admin@123
+        </p>
+      </div>
+    </div>
+  );
+};
+
+// User Dashboard
+const UserDashboard = () => {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [subscription, setSubscription] = useState(null);
+
+  useEffect(() => {
+    const fetchSubscription = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const response = await axios.get(`${API}/user/subscription`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setSubscription(response.data);
+      } catch (err) {
+        console.error('Failed to fetch subscription:', err);
+      }
+    };
+    fetchSubscription();
+  }, []);
+
+  const modules = [
+    { id: 'healthos', name: 'HealthOS', icon: '🏥', desc: 'AI Health Analysis', color: 'from-red-500 to-pink-500' },
+    { id: 'eduos', name: 'EduOS', icon: '📚', desc: 'Universal Learning', color: 'from-blue-500 to-cyan-500' },
+    { id: 'bizos', name: 'BizOS', icon: '💼', desc: 'Business Intelligence', color: 'from-green-500 to-emerald-500' },
+    { id: 'creatixos', name: 'CreatixOS', icon: '🎨', desc: 'Creative AI', color: 'from-purple-500 to-pink-500' },
+    { id: 'cyberos', name: 'CyberOS', icon: '🔐', desc: 'Security Shield', color: 'from-gray-700 to-gray-900' },
+    { id: 'voiceos', name: 'VoiceOS', icon: '📞', desc: 'AI Voice System', color: 'from-orange-500 to-red-500' },
+    { id: 'mediaos', name: 'MediaOS', icon: '🎬', desc: 'Media Automation', color: 'from-indigo-500 to-purple-500' },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900">
+      {/* Header */}
+      <header className="bg-white/10 backdrop-blur-lg border-b border-white/20">
+        <div className="container mx-auto px-6 py-4 flex justify-between items-center">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-blue-500 rounded-lg flex items-center justify-center text-xl font-bold">
+              A
+            </div>
+            <span className="text-xl font-bold text-white">AMARTHA.IO</span>
+          </div>
+          <div className="flex items-center space-x-4">
+            <div className="text-white" data-testid="user-welcome">
+              <span className="text-sm text-gray-300">Welcome,</span>
+              <p className="font-semibold">{user?.full_name}</p>
+            </div>
+            {subscription?.trial_active && (
+              <div className="px-4 py-2 bg-yellow-500/20 border border-yellow-500 rounded-lg text-yellow-300 text-sm" data-testid="trial-badge">
+                🎁 Trial Active
+              </div>
+            )}
+            <button
+              onClick={logout}
+              className="px-4 py-2 bg-red-500/20 border border-red-500 text-red-300 rounded-lg hover:bg-red-500/30 transition"
+              data-testid="logout-btn"
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Dashboard Content */}
+      <div className="container mx-auto px-6 py-12">
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-white mb-2" data-testid="dashboard-title">Your AI Operating System</h1>
+          <p className="text-gray-300">Choose a module to get started</p>
+        </div>
+
+        {/* Modules Grid */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {modules.map((module) => {
+            const isLocked = subscription?.subscription_plan === 'trial' && !subscription?.trial_active;
+            
+            return (
+              <div
+                key={module.id}
+                onClick={() => !isLocked && navigate(`/module/${module.id}`)}
+                className={`relative bg-white/10 backdrop-blur-lg rounded-xl p-6 border-2 border-transparent hover:border-white/40 transition cursor-pointer group ${
+                  isLocked ? 'opacity-50 cursor-not-allowed' : ''
+                }`}
+                data-testid={`module-tile-${module.id}`}
+              >
+                {isLocked && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/60 rounded-xl backdrop-blur-sm">
+                    <div className="text-center">
+                      <div className="text-4xl mb-2">🔒</div>
+                      <p className="text-white font-semibold">Upgrade to Unlock</p>
+                    </div>
+                  </div>
+                )}
+                <div className={`w-16 h-16 bg-gradient-to-br ${module.color} rounded-xl flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition`}>
+                  {module.icon}
+                </div>
+                <h3 className="text-xl font-bold text-white mb-2">{module.name}</h3>
+                <p className="text-gray-300 text-sm">{module.desc}</p>
+                {subscription?.is_trial && subscription?.trial_active && (
+                  <div className="mt-3 text-xs text-yellow-300 flex items-center">
+                    <span>⚡ Trial: 25% Output</span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Upgrade CTA */}
+        {subscription?.subscription_plan === 'trial' && (
+          <div className="mt-12 bg-gradient-to-r from-green-400 to-blue-500 rounded-2xl p-8 text-center" data-testid="upgrade-cta">
+            <h2 className="text-3xl font-bold text-white mb-4">Unlock Full Power</h2>
+            <p className="text-white/90 mb-6">Get unlimited access to all modules with premium features</p>
+            <button className="px-8 py-3 bg-white text-purple-900 rounded-lg font-semibold hover:scale-105 transition" data-testid="upgrade-btn">
+              View Plans
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Admin Dashboard
+const AdminDashboard = () => {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [analytics, setAnalytics] = useState(null);
+
+  useEffect(() => {
+    const fetchAnalytics = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const response = await axios.get(`${API}/admin/analytics`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setAnalytics(response.data);
+      } catch (err) {
+        console.error('Failed to fetch analytics:', err);
+      }
+    };
+    fetchAnalytics();
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-black">
+      {/* Header */}
+      <header className="bg-white/10 backdrop-blur-lg border-b border-yellow-500/50">
+        <div className="container mx-auto px-6 py-4 flex justify-between items-center">
+          <div className="flex items-center space-x-3">
+            <div className="text-3xl">👑</div>
+            <div>
+              <span className="text-xl font-bold text-white">ADMIN PANEL</span>
+              <p className="text-xs text-gray-300">Amartha.io Master Control</p>
+            </div>
+          </div>
+          <div className="flex items-center space-x-4">
+            <div className="text-white">
+              <p className="font-semibold">{user?.full_name}</p>
+              <p className="text-xs text-yellow-300">🆓 Free Forever</p>
+            </div>
+            <button
+              onClick={logout}
+              className="px-4 py-2 bg-red-500/20 border border-red-500 text-red-300 rounded-lg hover:bg-red-500/30 transition"
+              data-testid="admin-logout-btn"
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Dashboard Content */}
+      <div className="container mx-auto px-6 py-12">
+        <h1 className="text-4xl font-bold text-white mb-8" data-testid="admin-dashboard-title">System Overview</h1>
+
+        {/* Analytics Cards */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20" data-testid="analytics-total-users">
+            <div className="text-3xl mb-2">👥</div>
+            <h3 className="text-gray-300 text-sm mb-1">Total Users</h3>
+            <p className="text-3xl font-bold text-white">{analytics?.total_users || 0}</p>
+          </div>
+          <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20" data-testid="analytics-trial-users">
+            <div className="text-3xl mb-2">🎁</div>
+            <h3 className="text-gray-300 text-sm mb-1">Trial Users</h3>
+            <p className="text-3xl font-bold text-white">{analytics?.trial_users || 0}</p>
+          </div>
+          <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20" data-testid="analytics-paid-users">
+            <div className="text-3xl mb-2">💎</div>
+            <h3 className="text-gray-300 text-sm mb-1">Paid Users</h3>
+            <p className="text-3xl font-bold text-white">{analytics?.paid_users || 0}</p>
+          </div>
+          <div className="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20" data-testid="analytics-feedback">
+            <div className="text-3xl mb-2">💬</div>
+            <h3 className="text-gray-300 text-sm mb-1">Total Feedback</h3>
+            <p className="text-3xl font-bold text-white">{analytics?.total_feedback || 0}</p>
+          </div>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl p-6 cursor-pointer hover:scale-105 transition" data-testid="admin-action-users">
+            <div className="text-3xl mb-3">📊</div>
+            <h3 className="text-xl font-bold text-white mb-2">Manage Users</h3>
+            <p className="text-white/80 text-sm">View and manage all users</p>
+          </div>
+          <div className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl p-6 cursor-pointer hover:scale-105 transition" data-testid="admin-action-feedback">
+            <div className="text-3xl mb-3">⭐</div>
+            <h3 className="text-xl font-bold text-white mb-2">Feedback Analysis</h3>
+            <p className="text-white/80 text-sm">Review user feedback</p>
+          </div>
+          <div className="bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl p-6 cursor-pointer hover:scale-105 transition" data-testid="admin-action-omni">
+            <div className="text-3xl mb-3">🧠</div>
+            <h3 className="text-xl font-bold text-white mb-2">OMNI-GOVERNOR</h3>
+            <p className="text-white/80 text-sm">Super AI monitoring</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Module Placeholder (will be implemented in Phase 2)
+const ModulePage = () => {
+  const { moduleId } = useParams();
+  const navigate = useNavigate();
+  
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 flex items-center justify-center">
+      <div className="text-center text-white">
+        <h1 className="text-4xl font-bold mb-4" data-testid="module-page-title">{moduleId?.toUpperCase()}</h1>
+        <p className="text-gray-300 mb-6">Module will be available in Phase 2</p>
+        <button
+          onClick={() => navigate('/dashboard')}
+          className="px-6 py-3 bg-white/20 rounded-lg hover:bg-white/30 transition"
+          data-testid="module-back-btn"
+        >
+          Back to Dashboard
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// Protected Route Component
+const ProtectedRoute = ({ children, adminOnly = false }) => {
+  const { user, loading } = useAuth();
+  
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 flex items-center justify-center">
+        <div className="text-white text-xl">Loading...</div>
+      </div>
+    );
+  }
+  
+  if (!user) {
+    return <Navigate to="/login" />;
+  }
+  
+  if (adminOnly && user.role !== 'admin') {
+    return <Navigate to="/dashboard" />;
+  }
+  
+  return children;
+};
+
+// Main App Component
 function App() {
   return (
-    <div className="App">
+    <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <UserDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute adminOnly>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/module/:moduleId"
+            element={
+              <ProtectedRoute>
+                <ModulePage />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </BrowserRouter>
-    </div>
+    </AuthProvider>
   );
 }
 
