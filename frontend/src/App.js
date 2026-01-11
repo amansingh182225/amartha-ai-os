@@ -461,10 +461,9 @@ const UserDashboard = () => {
     { id: 'healthos', name: 'HealthOS', icon: '🏥', desc: 'AI Health Analysis', color: 'from-red-500 to-pink-500' },
     { id: 'eduos', name: 'EduOS', icon: '📚', desc: 'Universal Learning', color: 'from-blue-500 to-cyan-500' },
     { id: 'bizos', name: 'BizOS', icon: '💼', desc: 'Business Intelligence', color: 'from-green-500 to-emerald-500' },
-    { id: 'creatixos', name: 'CreatixOS', icon: '🎨', desc: 'Creative AI', color: 'from-purple-500 to-pink-500' },
+    { id: 'creatixos', name: 'CreatixOS', icon: '🎨', desc: 'Creative & Media Studio', color: 'from-purple-500 to-pink-500' },
     { id: 'cyberos', name: 'CyberOS', icon: '🔐', desc: 'Security Shield', color: 'from-gray-700 to-gray-900' },
     { id: 'voiceos', name: 'VoiceOS', icon: '📞', desc: 'AI Voice System', color: 'from-orange-500 to-red-500' },
-    { id: 'mediaos', name: 'MediaOS', icon: '🎬', desc: 'Media Automation', color: 'from-indigo-500 to-purple-500' },
   ];
 
   return (
@@ -670,7 +669,6 @@ const ModulePage = () => {
   if (moduleId === 'creatixos') return <CreatixOS />;
   if (moduleId === 'cyberos') return <CyberOS />;
   if (moduleId === 'voiceos') return <VoiceOS />;
-  if (moduleId === 'mediaos') return <MediaOS />;
   
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 flex items-center justify-center">
