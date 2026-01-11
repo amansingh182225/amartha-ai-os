@@ -562,6 +562,13 @@ const AdminDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [analytics, setAnalytics] = useState(null);
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview', 'ai-chat', 'omni', 'support'
+  const [aiQuery, setAiQuery] = useState('');
+  const [aiResponse, setAiResponse] = useState(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [chatHistory, setChatHistory] = useState([]);
+  const [omniAnalysis, setOmniAnalysis] = useState(null);
+  const [omniLoading, setOmniLoading] = useState(false);
 
   useEffect(() => {
     const fetchAnalytics = async () => {
@@ -577,6 +584,43 @@ const AdminDashboard = () => {
     };
     fetchAnalytics();
   }, []);
+
+  const handleAiChat = async (e) => {
+    e.preventDefault();
+    if (!aiQuery.trim()) return;
+    
+    setAiLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.post(
+        `${API}/admin/ai-chat`,
+        { query: aiQuery },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setAiResponse(response.data.response);
+      setChatHistory([{ query: aiQuery, response: response.data.response }, ...chatHistory]);
+      setAiQuery('');
+    } catch (err) {
+      alert('AI Chat failed');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const runOmniAnalysis = async () => {
+    setOmniLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`${API}/omni/system-analysis`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setOmniAnalysis(response.data.analysis);
+    } catch (err) {
+      alert('OMNI Analysis failed');
+    } finally {
+      setOmniLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-black">
