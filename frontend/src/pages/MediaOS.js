@@ -1,0 +1,189 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const MediaOS = () => {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [formData, setFormData] = useState({
+    video_title: '',
+    video_description: '',
+    target_audience: ''
+  });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setResult(null);
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.post(
+        `${API}/mediaos/optimize-youtube`,
+        formData,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setResult(response.data);
+    } catch (err) {
+      alert(err.response?.data?.detail || 'Optimization failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900">
+      <header className="bg-white/10 backdrop-blur-lg border-b border-white/20">
+        <div className="container mx-auto px-6 py-4 flex justify-between items-center">
+          <button onClick={() => navigate('/dashboard')} className="flex items-center space-x-3 text-white hover:opacity-80">
+            <span>←</span>
+            <div className="flex items-center space-x-2">
+              <div className="text-3xl">🎬</div>
+              <span className="text-xl font-bold">MediaOS</span>
+            </div>
+          </button>
+        </div>
+      </header>
+
+      <div className="container mx-auto px-6 py-12">
+        <div className="max-w-4xl mx-auto">
+          <h1 className="text-4xl font-bold text-white mb-4">Media Automation</h1>
+          <p className="text-gray-300 mb-8">YouTube optimization & content automation</p>
+
+          <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 mb-8">
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div>
+                <label className="block text-white mb-2">Video Title</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.video_title}
+                  onChange={(e) => setFormData({ ...formData, video_title: e.target.value })}
+                  className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  placeholder="Your video title..."
+                  data-testid="media-title-input"
+                />
+              </div>
+
+              <div>
+                <label className="block text-white mb-2">Video Description</label>
+                <textarea
+                  required
+                  value={formData.video_description}
+                  onChange={(e) => setFormData({ ...formData, video_description: e.target.value })}
+                  className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 h-32"
+                  placeholder="Describe what your video is about..."
+                  data-testid="media-description-input"
+                />
+              </div>
+
+              <div>
+                <label className="block text-white mb-2">Target Audience</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.target_audience}
+                  onChange={(e) => setFormData({ ...formData, target_audience: e.target.value })}
+                  className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  placeholder="Tech enthusiasts, fitness lovers, students, etc."
+                  data-testid="media-audience-input"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg font-semibold text-white hover:opacity-90 transition disabled:opacity-50"
+                data-testid="media-optimize-btn"
+              >
+                {loading ? '🎬 AI Optimizing...' : '✨ Optimize for YouTube'}
+              </button>
+            </form>
+          </div>
+
+          {result && (
+            <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8">
+              {result.is_trial && (
+                <div className="bg-yellow-500/20 border border-yellow-500 text-yellow-300 px-4 py-3 rounded-lg mb-6">
+                  🎁 Trial: Basic optimization only. Upgrade for full automation & analytics!
+                </div>
+              )}
+
+              <h2 className="text-2xl font-bold text-white mb-6">🎬 YouTube Optimization</h2>
+
+              {result.data.optimized_title && (
+                <div className="mb-6">
+                  <h3 className="text-lg font-bold text-white mb-2">📌 Optimized Title</h3>
+                  <p className="text-gray-300 bg-white/10 rounded-lg p-4">{result.data.optimized_title}</p>
+                </div>
+              )}
+
+              {result.data.optimized_description && (
+                <div className="mb-6">
+                  <h3 className="text-lg font-bold text-white mb-2">📝 Optimized Description</h3>
+                  <p className="text-gray-300 bg-white/10 rounded-lg p-4 whitespace-pre-wrap">{result.data.optimized_description}</p>
+                </div>
+              )}
+
+              {result.data.tags && result.data.tags.length > 0 && (
+                <div className="mb-6">
+                  <h3 className="text-lg font-bold text-white mb-2">🏷️ Tags</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {result.data.tags.map((tag, idx) => (
+                      <span key={idx} className="px-3 py-1 bg-purple-500/30 rounded-full text-white text-sm">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {result.data.thumbnail_concepts && result.data.thumbnail_concepts.length > 0 && (
+                <div className="mb-6">
+                  <h3 className="text-lg font-bold text-white mb-2">🖼️ Thumbnail Concepts</h3>
+                  <div className="space-y-3">
+                    {result.data.thumbnail_concepts.map((concept, idx) => (
+                      <div key={idx} className="bg-white/10 rounded-lg p-4">
+                        <p className="text-white font-semibold mb-2">{concept.concept}</p>
+                        {concept.visual_elements && (
+                          <p className="text-gray-300 text-sm">Elements: {concept.visual_elements.join(', ')}</p>
+                        )}
+                        {concept.text_overlay && (
+                          <p className="text-yellow-300 text-sm">Text: "{concept.text_overlay}"</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {result.data.best_upload_time && (
+                <div className="mb-6">
+                  <h3 className="text-lg font-bold text-white mb-2">⏰ Best Upload Time</h3>
+                  <p className="text-gray-300">{result.data.best_upload_time}</p>
+                </div>
+              )}
+
+              {result.data.content_strategy && result.data.content_strategy.length > 0 && (
+                <div>
+                  <h3 className="text-lg font-bold text-white mb-2">📊 Content Strategy</h3>
+                  <ul className="list-disc list-inside text-gray-300 space-y-1">
+                    {result.data.content_strategy.map((tip, idx) => (
+                      <li key={idx}>{tip}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default MediaOS;
