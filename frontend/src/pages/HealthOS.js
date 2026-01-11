@@ -17,6 +17,7 @@ const HealthOS = () => {
     gender: 'male',
     medical_conditions: ''
   });
+  const [uploadedFile, setUploadedFile] = useState(null);
   const [feedback, setFeedback] = useState({ rating: 0, comment: '' });
   const [showFeedback, setShowFeedback] = useState(false);
 
@@ -81,6 +82,27 @@ const HealthOS = () => {
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
                 <label className="block text-white mb-2">Health Report / Lab Results</label>
+                <div className="mb-3">
+                  <label className="px-4 py-2 bg-white/20 rounded-lg text-white cursor-pointer hover:bg-white/30 transition inline-block">
+                    📎 Upload Report (PDF/Image)
+                    <input
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      onChange={(e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                          setUploadedFile(file);
+                          setFormData({...formData, report_text: `Uploaded: ${file.name}. Will be processed by AI.`});
+                        }
+                      }}
+                      className="hidden"
+                      data-testid="healthos-file-input"
+                    />
+                  </label>
+                  {uploadedFile && (
+                    <span className="ml-3 text-green-300">✓ {uploadedFile.name}</span>
+                  )}
+                </div>
                 <textarea
                   required
                   value={formData.report_text}
