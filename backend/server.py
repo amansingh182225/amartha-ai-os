@@ -277,7 +277,7 @@ async def admin_login(login_data: AdminLogin):
                 full_name="Amartha Admin",
                 role="admin",
                 subscription_plan="lifetime",
-                modules_access=["healthos", "eduos", "bizos", "creatixos", "cyberos", "voiceos", "mediaos"]
+                modules_access=["healthos", "eduos", "bizos", "creatixos", "cyberos", "voiceos"]
             )
             
             admin_dict = admin_user.model_dump()
