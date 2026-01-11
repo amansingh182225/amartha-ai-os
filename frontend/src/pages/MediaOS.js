@@ -10,9 +10,11 @@ const MediaOS = () => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [formData, setFormData] = useState({
-    video_title: '',
-    video_description: '',
-    target_audience: ''
+    video_script: '',
+    video_style: 'professional',
+    video_length: '1-2 minutes',
+    target_audience: '',
+    background_music: 'corporate'
   });
 
   const handleSubmit = async (e) => {
@@ -56,42 +58,82 @@ const MediaOS = () => {
 
           <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 mb-8">
             <form onSubmit={handleSubmit} className="space-y-6">
-              <div>
-                <label className="block text-white mb-2">Video Title</label>
-                <input
-                  type="text"
-                  required
-                  value={formData.video_title}
-                  onChange={(e) => setFormData({ ...formData, video_title: e.target.value })}
-                  className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                  placeholder="Your video title..."
-                  data-testid="media-title-input"
-                />
+              <div className="bg-purple-500/20 border border-purple-500 rounded-lg p-4 mb-4">
+                <p className="text-white text-sm">🎬 AI will create: Images + Voiceover + Video + Thumbnail + Description</p>
               </div>
 
               <div>
-                <label className="block text-white mb-2">Video Description</label>
+                <label className="block text-white mb-2">Video Script</label>
                 <textarea
                   required
-                  value={formData.video_description}
-                  onChange={(e) => setFormData({ ...formData, video_description: e.target.value })}
-                  className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 h-32"
-                  placeholder="Describe what your video is about..."
-                  data-testid="media-description-input"
+                  value={formData.video_script}
+                  onChange={(e) => setFormData({ ...formData, video_script: e.target.value })}
+                  className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 h-40"
+                  placeholder="Write your video script here... AI will handle everything else!"
+                  data-testid="media-script-input"
                 />
               </div>
 
-              <div>
-                <label className="block text-white mb-2">Target Audience</label>
-                <input
-                  type="text"
-                  required
-                  value={formData.target_audience}
-                  onChange={(e) => setFormData({ ...formData, target_audience: e.target.value })}
-                  className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                  placeholder="Tech enthusiasts, fitness lovers, students, etc."
-                  data-testid="media-audience-input"
-                />
+              <div className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-white mb-2">Video Style</label>
+                  <select
+                    value={formData.video_style}
+                    onChange={(e) => setFormData({ ...formData, video_style: e.target.value })}
+                    className="w-full px-4 py-3 rounded-lg bg-white/20 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    data-testid="media-style-select"
+                  >
+                    <option value="professional">Professional</option>
+                    <option value="casual">Casual & Fun</option>
+                    <option value="educational">Educational</option>
+                    <option value="cinematic">Cinematic</option>
+                    <option value="vlog">Vlog Style</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-white mb-2">Video Length</label>
+                  <select
+                    value={formData.video_length}
+                    onChange={(e) => setFormData({ ...formData, video_length: e.target.value })}
+                    className="w-full px-4 py-3 rounded-lg bg-white/20 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    data-testid="media-length-select"
+                  >
+                    <option value="30 seconds">30 seconds (Short)</option>
+                    <option value="1-2 minutes">1-2 minutes (Medium)</option>
+                    <option value="3-5 minutes">3-5 minutes (Long)</option>
+                    <option value="5-10 minutes">5-10 minutes (Detailed)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-white mb-2">Background Music</label>
+                  <select
+                    value={formData.background_music}
+                    onChange={(e) => setFormData({ ...formData, background_music: e.target.value })}
+                    className="w-full px-4 py-3 rounded-lg bg-white/20 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    data-testid="media-music-select"
+                  >
+                    <option value="corporate">Corporate</option>
+                    <option value="upbeat">Upbeat & Energetic</option>
+                    <option value="calm">Calm & Relaxing</option>
+                    <option value="epic">Epic & Dramatic</option>
+                    <option value="none">No Music</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-white mb-2">Target Audience</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.target_audience}
+                    onChange={(e) => setFormData({ ...formData, target_audience: e.target.value })}
+                    className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    placeholder="Tech enthusiasts, students, etc."
+                    data-testid="media-audience-input"
+                  />
+                </div>
               </div>
 
               <button
