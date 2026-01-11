@@ -569,6 +569,10 @@ const AdminDashboard = () => {
   const [chatHistory, setChatHistory] = useState([]);
   const [omniAnalysis, setOmniAnalysis] = useState(null);
   const [omniLoading, setOmniLoading] = useState(false);
+  const [omniChat, setOmniChat] = useState('');
+  const [omniChatResponse, setOmniChatResponse] = useState(null);
+  const [omniChatLoading, setOmniChatLoading] = useState(false);
+  const [omniChatHistory, setOmniChatHistory] = useState([]);
 
   useEffect(() => {
     const fetchAnalytics = async () => {
@@ -619,6 +623,28 @@ const AdminDashboard = () => {
       alert('OMNI Analysis failed');
     } finally {
       setOmniLoading(false);
+    }
+  };
+
+  const handleOmniChat = async (e) => {
+    e.preventDefault();
+    if (!omniChat.trim()) return;
+    
+    setOmniChatLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.post(
+        `${API}/omni/chat`,
+        { query: omniChat, current_analysis: omniAnalysis },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setOmniChatResponse(response.data.response);
+      setOmniChatHistory([{ query: omniChat, response: response.data.response }, ...omniChatHistory]);
+      setOmniChat('');
+    } catch (err) {
+      alert('OMNI Chat failed');
+    } finally {
+      setOmniChatLoading(false);
     }
   };
 
