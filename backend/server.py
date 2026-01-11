@@ -28,6 +28,7 @@ from ai_agents import (
 from omni_agents import (
     omni_governor_analyze_system,
     omni_governor_auto_improve,
+    omni_governor_chat,
     admin_ai_agent,
     support_ai_agent
 )
@@ -456,6 +457,30 @@ async def omni_auto_improve(
     improvement_plan = await omni_governor_auto_improve(module_name, issue_description, feedback_samples)
     
     return {"success": True, "improvement_plan": improvement_plan}
+
+
+@api_router.post("/omni/chat")
+async def omni_chat(
+    query: str,
+    current_analysis: Optional[dict] = None,
+    current_admin: dict = Depends(get_current_admin)
+):
+    """OMNI-GOVERNOR: Chat interface with predictions"""
+    
+    response = await omni_governor_chat(query, current_analysis)
+    
+    # Save conversation
+    chat_record = {
+        "id": str(uuid.uuid4()),
+        "admin_id": current_admin["id"],
+        "query": query,
+        "response": response,
+        "chat_type": "omni",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.omni_chats.insert_one(chat_record)
+    
+    return {"success": True, "response": response}
 
 
 # ==================== ADMIN AI AGENT ROUTES ====================
