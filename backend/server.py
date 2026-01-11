@@ -422,6 +422,42 @@ async def check_trial_status(current_user: dict) -> bool:
 
 # ==================== HEALTH OS ====================
 
+@api_router.post("/healthos/upload-report")
+async def healthos_upload_report(
+    file: UploadFile = File(...),
+    current_user: dict = Depends(get_current_user)
+):
+    """HealthOS: Upload health report (PDF/Image)"""
+    
+    # Save file temporarily
+    file_path = f"/tmp/{uuid.uuid4()}_{file.filename}"
+    
+    try:
+        async with aiofiles.open(file_path, 'wb') as out_file:
+            content = await file.read()
+            await out_file.write(content)
+        
+        # Extract text from file (basic implementation)
+        import os
+        file_ext = os.path.splitext(file.filename)[1].lower()
+        
+        if file_ext == '.pdf':
+            # For PDF, we'll use a simple text extraction
+            # In production, use PyPDF2 or pdfplumber
+            report_text = f"PDF Report uploaded: {file.filename}. Please describe your health concerns and test results in the text field."
+        else:
+            # For images, we'd use OCR (Tesseract) in production
+            report_text = f"Image uploaded: {file.filename}. Please describe your health report details in the text field."
+        
+        return {"success": True, "report_text": report_text, "filename": file.filename}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"File upload failed: {str(e)}")
+    finally:
+        # Cleanup
+        if os.path.exists(file_path):
+            os.remove(file_path)
+
 @api_router.post("/healthos/analyze")
 async def healthos_analyze(
     report_text: str,
