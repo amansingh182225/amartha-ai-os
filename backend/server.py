@@ -22,7 +22,8 @@ from ai_agents import (
     creatix_ai_agent,
     cyber_ai_agent,
     media_ai_agent,
-    voice_ai_agent
+    voice_ai_agent,
+    media_video_creation_agent
 )
 
 
@@ -674,6 +675,45 @@ async def voiceos_generate_script(
     return {"success": True, "data": result, "is_trial": is_trial}
 
 # ==================== MEDIA OS ====================
+
+@api_router.post("/mediaos/create-video")
+async def mediaos_create_video(
+    video_script: str,
+    video_style: str,
+    video_length: str,
+    target_audience: str,
+    background_music: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """MediaOS: Complete video creation from script"""
+    
+    is_trial = await check_trial_status(current_user)
+    
+    result = await media_video_creation_agent(
+        video_script, video_style, video_length, 
+        target_audience, background_music, is_trial
+    )
+    
+    # Save to database
+    media_record = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "module": "mediaos",
+        "input_data": {
+            "script": video_script[:200],
+            "style": video_style,
+            "length": video_length,
+            "audience": target_audience,
+            "music": background_music
+        },
+        "output_data": result,
+        "is_trial": is_trial,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.module_outputs.insert_one(media_record)
+    
+    return {"success": True, "data": result, "is_trial": is_trial}
 
 @api_router.post("/mediaos/optimize-youtube")
 async def mediaos_optimize_youtube(
