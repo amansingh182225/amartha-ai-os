@@ -404,6 +404,256 @@ async def root():
 async def health_check():
     return {"status": "healthy", "service": "amartha-api"}
 
+
+# ==================== MODULE ROUTES ====================
+
+# Helper: Check if user's trial output should be limited
+async def check_trial_status(current_user: dict) -> bool:
+    """Returns True if user is on active trial"""
+    if current_user.get("subscription_plan") != "trial":
+        return False
+    
+    trial_end = current_user.get("trial_end")
+    if not trial_end:
+        return False
+    
+    trial_end_dt = datetime.fromisoformat(trial_end)
+    return datetime.now(timezone.utc) < trial_end_dt
+
+# ==================== HEALTH OS ====================
+
+@api_router.post("/healthos/analyze")
+async def healthos_analyze(
+    report_text: str,
+    age: Optional[int] = None,
+    weight: Optional[str] = None,
+    height: Optional[str] = None,
+    gender: Optional[str] = None,
+    medical_conditions: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """HealthOS: Analyze health report and generate personalized plan"""
+    
+    is_trial = await check_trial_status(current_user)
+    
+    user_profile = {
+        "name": current_user.get("full_name"),
+        "age": age,
+        "weight": weight,
+        "height": height,
+        "gender": gender,
+        "medical_conditions": medical_conditions
+    }
+    
+    result = await health_ai_agent(report_text, user_profile, is_trial)
+    
+    # Save to database
+    analysis_record = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "module": "healthos",
+        "input_data": {"report_text": report_text[:200], "profile": user_profile},
+        "output_data": result,
+        "is_trial": is_trial,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.module_outputs.insert_one(analysis_record)
+    
+    return {"success": True, "data": result, "is_trial": is_trial}
+
+# ==================== EDU OS ====================
+
+@api_router.post("/eduos/create-syllabus")
+async def eduos_create_syllabus(
+    subject: str,
+    level: str,
+    learning_goals: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """EduOS: Create personalized learning syllabus"""
+    
+    is_trial = await check_trial_status(current_user)
+    
+    result = await edu_ai_agent(subject, level, learning_goals, is_trial)
+    
+    # Save to database
+    syllabus_record = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "module": "eduos",
+        "input_data": {"subject": subject, "level": level, "goals": learning_goals},
+        "output_data": result,
+        "is_trial": is_trial,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.module_outputs.insert_one(syllabus_record)
+    
+    return {"success": True, "data": result, "is_trial": is_trial}
+
+# ==================== BIZ OS ====================
+
+@api_router.post("/bizos/generate-strategy")
+async def bizos_generate_strategy(
+    business_type: str,
+    problem_description: str,
+    goals: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """BizOS: Generate comprehensive business strategy"""
+    
+    is_trial = await check_trial_status(current_user)
+    
+    result = await biz_ai_agent(business_type, problem_description, goals, is_trial)
+    
+    # Save to database
+    strategy_record = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "module": "bizos",
+        "input_data": {"business_type": business_type, "problem": problem_description, "goals": goals},
+        "output_data": result,
+        "is_trial": is_trial,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.module_outputs.insert_one(strategy_record)
+    
+    return {"success": True, "data": result, "is_trial": is_trial}
+
+# ==================== CREATIX OS ====================
+
+@api_router.post("/creatixos/generate")
+async def creatixos_generate(
+    content_type: str,
+    description: str,
+    style: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """CreatixOS: Generate creative content"""
+    
+    is_trial = await check_trial_status(current_user)
+    
+    result = await creatix_ai_agent(content_type, description, style, is_trial)
+    
+    # Save to database
+    creative_record = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "module": "creatixos",
+        "input_data": {"content_type": content_type, "description": description, "style": style},
+        "output_data": result,
+        "is_trial": is_trial,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.module_outputs.insert_one(creative_record)
+    
+    return {"success": True, "data": result, "is_trial": is_trial}
+
+# ==================== CYBER OS ====================
+
+@api_router.post("/cyberos/scan")
+async def cyberos_scan(
+    scan_target: str,
+    scan_type: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """CyberOS: Security scan and analysis"""
+    
+    is_trial = await check_trial_status(current_user)
+    
+    result = await cyber_ai_agent(scan_target, scan_type, is_trial)
+    
+    # Save to database
+    scan_record = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "module": "cyberos",
+        "input_data": {"scan_target": scan_target, "scan_type": scan_type},
+        "output_data": result,
+        "is_trial": is_trial,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.module_outputs.insert_one(scan_record)
+    
+    return {"success": True, "data": result, "is_trial": is_trial}
+
+# ==================== VOICE OS ====================
+
+@api_router.post("/voiceos/generate-script")
+async def voiceos_generate_script(
+    call_purpose: str,
+    call_script_base: str,
+    customer_info: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """VoiceOS: Generate AI call script"""
+    
+    is_trial = await check_trial_status(current_user)
+    
+    result = await voice_ai_agent(call_purpose, call_script_base, customer_info, is_trial)
+    
+    # Save to database
+    voice_record = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "module": "voiceos",
+        "input_data": {"purpose": call_purpose, "customer": customer_info},
+        "output_data": result,
+        "is_trial": is_trial,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.module_outputs.insert_one(voice_record)
+    
+    return {"success": True, "data": result, "is_trial": is_trial}
+
+# ==================== MEDIA OS ====================
+
+@api_router.post("/mediaos/optimize-youtube")
+async def mediaos_optimize_youtube(
+    video_title: str,
+    video_description: str,
+    target_audience: str,
+    current_user: dict = Depends(get_current_user)
+):
+    """MediaOS: YouTube video optimization"""
+    
+    is_trial = await check_trial_status(current_user)
+    
+    result = await media_ai_agent(video_title, video_description, target_audience, is_trial)
+    
+    # Save to database
+    media_record = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "module": "mediaos",
+        "input_data": {"title": video_title, "description": video_description, "audience": target_audience},
+        "output_data": result,
+        "is_trial": is_trial,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.module_outputs.insert_one(media_record)
+    
+    return {"success": True, "data": result, "is_trial": is_trial}
+
+# Get user's module history
+@api_router.get("/modules/{module_name}/history")
+async def get_module_history(module_name: str, current_user: dict = Depends(get_current_user)):
+    """Get user's history for a specific module"""
+    
+    history = await db.module_outputs.find(
+        {"user_id": current_user["id"], "module": module_name},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(10).to_list(10)
+    
+    return {"success": True, "history": history, "count": len(history)}
+
+
 # Include router in app
 app.include_router(api_router)
 
