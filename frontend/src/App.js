@@ -843,14 +843,83 @@ const AdminDashboard = () => {
           <div>
             <h1 className="text-4xl font-bold text-white mb-8">🧠 OMNI-GOVERNOR</h1>
             
-            <button
-              onClick={runOmniAnalysis}
-              disabled={omniLoading}
-              className="mb-8 px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg font-semibold text-white hover:opacity-90 disabled:opacity-50"
-              data-testid="admin-omni-analyze"
-            >
-              {omniLoading ? '🧠 Analyzing System...' : '🚀 Run Full System Analysis'}
-            </button>
+            <div className="grid md:grid-cols-2 gap-6 mb-8">
+              <button
+                onClick={runOmniAnalysis}
+                disabled={omniLoading}
+                className="px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                data-testid="admin-omni-analyze"
+              >
+                {omniLoading ? '🧠 Analyzing System...' : '🚀 Run Full System Analysis'}
+              </button>
+              
+              <div className="text-center">
+                <p className="text-white text-sm mb-2">Or chat with OMNI directly:</p>
+                <p className="text-gray-400 text-xs">Ask about upgrades, predictions, commands</p>
+              </div>
+            </div>
+
+            {/* OMNI Chat Interface */}
+            <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 mb-8">
+              <h2 className="text-2xl font-bold text-white mb-4">💬 Chat with OMNI-GOVERNOR</h2>
+              <form onSubmit={handleOmniChat} className="space-y-4">
+                <textarea
+                  value={omniChat}
+                  onChange={(e) => setOmniChat(e.target.value)}
+                  className="w-full px-4 py-3 rounded-lg bg-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 h-24"
+                  placeholder="Commands: 'Analyze HealthOS performance', 'Predict if we add AI video feature', 'Suggest next upgrade', 'What happens if we improve EduOS?'"
+                  data-testid="omni-chat-input"
+                />
+                <button
+                  type="submit"
+                  disabled={omniChatLoading}
+                  className="px-8 py-3 bg-gradient-to-r from-green-500 to-blue-500 rounded-lg font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                  data-testid="omni-chat-submit"
+                >
+                  {omniChatLoading ? '🧠 OMNI Thinking...' : '💬 Ask OMNI'}
+                </button>
+              </form>
+
+              {omniChatResponse && (
+                <div className="mt-6 bg-purple-500/20 border border-purple-500 rounded-lg p-6">
+                  <h3 className="text-white font-bold mb-2">🧠 OMNI Response:</h3>
+                  <p className="text-gray-200 whitespace-pre-wrap">
+                    {typeof omniChatResponse === 'string' ? omniChatResponse : (omniChatResponse.response || omniChatResponse.prediction || JSON.stringify(omniChatResponse, null, 2))}
+                  </p>
+                  {omniChatResponse.predicted_outcome && (
+                    <div className="mt-4 bg-green-500/20 border border-green-500 rounded-lg p-4">
+                      <h4 className="text-white font-semibold mb-2">🔮 Predicted Outcome:</h4>
+                      <p className="text-gray-200">{omniChatResponse.predicted_outcome}</p>
+                    </div>
+                  )}
+                  {omniChatResponse.recommendations && omniChatResponse.recommendations.length > 0 && (
+                    <div className="mt-4">
+                      <h4 className="text-white font-semibold mb-2">💡 Recommendations:</h4>
+                      <ul className="list-disc list-inside text-gray-200">
+                        {omniChatResponse.recommendations.map((rec, idx) => (
+                          <li key={idx}>{rec}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* OMNI Chat History */}
+            {omniChatHistory.length > 0 && (
+              <div className="mb-8">
+                <h2 className="text-2xl font-bold text-white mb-4">💬 OMNI Chat History</h2>
+                <div className="space-y-4">
+                  {omniChatHistory.map((chat, idx) => (
+                    <div key={idx} className="bg-white/10 rounded-lg p-4">
+                      <p className="text-purple-300 mb-2"><strong>Admin:</strong> {chat.query}</p>
+                      <p className="text-gray-300"><strong>OMNI:</strong> {typeof chat.response === 'string' ? chat.response : (chat.response.response || chat.response.prediction || 'See details above')}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {omniAnalysis && (
               <div className="space-y-6">
