@@ -496,15 +496,14 @@ Format as JSON:
 
 Respond ONLY with valid JSON."""
 
-        response = chat_completion(
-            api_key=EMERGENT_LLM_KEY,
+        response = await client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[{"role": "user", "content": prompt}],
             temperature=0.7,
             max_tokens=1500 if not is_trial else 400
         )
         
-        result_text = response['choices'][0]['message']['content']
+        result_text = response.choices[0].message.content
         
         try:
             result = json.loads(result_text)
@@ -577,15 +576,14 @@ Format as JSON:
 
 Respond ONLY with valid JSON."""
 
-        response = chat_completion(
-            api_key=EMERGENT_LLM_KEY,
+        response = await client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[{"role": "user", "content": prompt}],
             temperature=0.7,
             max_tokens=1500 if not is_trial else 400
         )
         
-        result_text = response['choices'][0]['message']['content']
+        result_text = response.choices[0].message.content
         
         try:
             result = json.loads(result_text)
