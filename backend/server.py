@@ -531,9 +531,6 @@ async def get_support_tickets(current_admin: dict = Depends(get_current_admin)):
     
     return {"success": True, "tickets": tickets, "total": len(tickets)}
 
-        "total_feedback": feedback_count
-    }
-
 @api_router.get("/admin/feedback")
 async def get_all_feedback(current_admin: dict = Depends(get_current_admin)):
     feedback_list = await db.feedback.find({}, {"_id": 0}).to_list(1000)
