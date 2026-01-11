@@ -3,6 +3,15 @@ import { BrowserRouter, Routes, Route, Navigate, useNavigate, useParams } from '
 import axios from 'axios';
 import '@/App.css';
 
+// Import module pages
+import HealthOS from './pages/HealthOS';
+import EduOS from './pages/EduOS';
+import BizOS from './pages/BizOS';
+import CreatixOS from './pages/CreatixOS';
+import CyberOS from './pages/CyberOS';
+import VoiceOS from './pages/VoiceOS';
+import MediaOS from './pages/MediaOS';
+
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
