@@ -189,6 +189,61 @@ async def admin_ai_agent(
 ADMIN QUERY: {admin_query}{context_str}
 
 You can help with:
+- System analytics and reports
+- User management insights
+- Module performance analysis
+- Business recommendations
+- Technical troubleshooting
+- Growth strategies
+- YouTube content ideas for Amartha.io
+- Feature suggestions
+- Integration recommendations
+
+Provide a helpful, actionable response. If the query requires data you don't have in context, mention what data you need.
+
+Format response as JSON:
+{{
+  "response": string,
+  "action_required": boolean,
+  "action_type": string (if applicable),
+  "data_needed": [string] (if any),
+  "recommendations": [string]
+}}
+
+Respond ONLY with valid JSON."""
+
+        response = await client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.7,
+            max_tokens=1500
+        )
+        
+        result_text = response.choices[0].message.content
+        
+        try:
+            result = json.loads(result_text)
+            result['timestamp'] = datetime.utcnow().isoformat()
+            result['agent_status'] = 'ready'
+        except:
+            result = {
+                "response": result_text,
+                "action_required": False,
+                "agent_status": "ready"
+            }
+        
+        return result
+        
+    except Exception as e:
+        logger.error(f"Admin AI Agent error: {str(e)}")
+        return {
+            "error": True,
+            "response": "I apologize, but I encountered an error processing your request.",
+            "details": str(e)
+        }
+
+
+# ==================== OMNI CHAT AGENT ====================
 
 
 
