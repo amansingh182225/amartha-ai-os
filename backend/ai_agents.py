@@ -66,15 +66,14 @@ Format your response as a JSON object with these keys:
 
 Respond ONLY with valid JSON, no additional text."""
 
-        response = chat_completion(
-            api_key=EMERGENT_LLM_KEY,
+        response = await client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[{"role": "user", "content": prompt}],
             temperature=0.7,
             max_tokens=2000 if not is_trial else 500
         )
         
-        result_text = response['choices'][0]['message']['content']
+        result_text = response.choices[0].message.content
         
         # Try to parse JSON
         try:
@@ -159,15 +158,14 @@ Format as JSON:
 
 Respond ONLY with valid JSON."""
 
-        response = chat_completion(
-            api_key=EMERGENT_LLM_KEY,
+        response = await client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[{"role": "user", "content": prompt}],
             temperature=0.7,
             max_tokens=2000 if not is_trial else 500
         )
         
-        result_text = response['choices'][0]['message']['content']
+        result_text = response.choices[0].message.content
         
         try:
             result = json.loads(result_text)
