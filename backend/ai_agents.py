@@ -606,3 +606,103 @@ Respond ONLY with valid JSON."""
             "message": "Voice script generation failed.",
             "details": str(e)
         }
+
+
+
+
+# ==================== MEDIA OS - VIDEO CREATION AI AGENT ====================
+
+async def media_video_creation_agent(video_script: str, video_style: str, video_length: str, target_audience: str, background_music: str, is_trial: bool = False) -> Dict[str, Any]:
+    """
+    MediaOS AI Agent - Complete video creation from script
+    """
+    try:
+        prompt = f"""You are a professional video production AI. Create a complete video production plan from the given script.
+
+VIDEO SCRIPT:
+{video_script}
+
+VIDEO REQUIREMENTS:
+- Style: {video_style}
+- Length: {video_length}
+- Target Audience: {target_audience}
+- Background Music: {background_music}
+
+Create a comprehensive video production plan with:
+1. Video Plan (overall structure, scenes, transitions)
+2. Image Generation Prompts (describe 5-7 key images needed for the video)
+3. Voiceover Script (optimized for AI voice, with pauses marked)
+4. Video Timeline (scene-by-scene breakdown with timings)
+5. Thumbnail Concept (eye-catching design)
+6. Optimized Title (YouTube SEO-friendly)
+7. Optimized Description (with hashtags and timestamps)
+8. Tags (30 relevant tags)
+
+Format as JSON:
+{{
+  "video_plan": string,
+  "generated_images": [{{
+    "scene_number": number,
+    "image_prompt": string,
+    "duration": string
+  }}],
+  "voiceover": {{
+    "script": string,
+    "tone": string,
+    "pace": string
+  }},
+  "video_timeline": [{{
+    "time": string,
+    "scene": string,
+    "visual": string,
+    "audio": string
+  }}],
+  "thumbnail_concept": {{
+    "main_text": string,
+    "visual_elements": [string],
+    "colors": [string]
+  }},
+  "optimized_title": string,
+  "optimized_description": string,
+  "tags": [string],
+  "estimated_completion_time": string
+}}
+
+Respond ONLY with valid JSON."""
+
+        response = await client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.8,
+            max_tokens=2500 if not is_trial else 800
+        )
+        
+        result_text = response.choices[0].message.content
+        
+        try:
+            result = json.loads(result_text)
+        except:
+            result = {
+                "video_plan": result_text,
+                "message": "Video production plan created",
+                "generated_images": [],
+                "optimized_title": "Video Title",
+                "optimized_description": result_text
+            }
+        
+        if is_trial:
+            result['trial_limited'] = True
+            result['message'] = "🎁 Trial: Basic plan only. Upgrade for full video creation with rendering!"
+            # Limit images
+            if 'generated_images' in result and len(result['generated_images']) > 2:
+                result['generated_images'] = result['generated_images'][:2]
+        
+        return result
+        
+    except Exception as e:
+        logger.error(f"MediaOS Video Creation AI Agent error: {str(e)}")
+        return {
+            "error": True,
+            "message": "Video creation plan failed. Please try again.",
+            "details": str(e)
+        }
