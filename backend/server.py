@@ -393,6 +393,8 @@ async def get_analytics(current_admin: dict = Depends(get_current_admin)):
         "total_users": total_users,
         "trial_users": trial_users,
         "paid_users": paid_users,
+        "total_feedback": feedback_count
+    }
 
 
 # ==================== OMNI-GOVERNOR ROUTES ====================
