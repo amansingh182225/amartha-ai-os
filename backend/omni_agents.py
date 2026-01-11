@@ -189,6 +189,87 @@ async def admin_ai_agent(
 ADMIN QUERY: {admin_query}{context_str}
 
 You can help with:
+
+
+
+async def omni_governor_chat(
+    query: str,
+    current_analysis: Optional[Dict] = None
+) -> Dict[str, Any]:
+    """
+    OMNI-GOVERNOR: Conversational interface with prediction capability
+    """
+    try:
+        context_str = ""
+        if current_analysis:
+            context_str = f"\n\nCURRENT SYSTEM ANALYSIS:\n{json.dumps(current_analysis, indent=2)}"
+        
+        prompt = f"""You are OMNI-GOVERNOR, the supreme AI overseeing Amartha.io.
+
+ADMIN QUERY/COMMAND: {query}{context_str}
+
+You can:
+1. **Analyze** - Analyze specific modules or features
+2. **Predict** - Predict outcomes of changes ("What happens if we add X feature?")
+3. **Suggest** - Suggest improvements and upgrades
+4. **Command** - Execute system commands (monitoring, optimization)
+5. **Report** - Generate specific reports
+
+Respond conversationally but intelligently. If admin asks about predictions, provide:
+- Predicted outcome
+- Potential benefits
+- Potential risks
+- Resource requirements
+- Implementation difficulty
+- Expected timeline
+
+If admin suggests an upgrade, acknowledge it and provide analysis.
+
+Format as JSON:
+{{
+  "response": string (main response),
+  "type": string (analysis/prediction/suggestion/command/report),
+  "predicted_outcome": string (if prediction),
+  "benefits": [string] (if applicable),
+  "risks": [string] (if applicable),
+  "recommendations": [string],
+  "action_required": boolean,
+  "implementation_difficulty": string (easy/medium/hard),
+  "estimated_time": string (if applicable)
+}}
+
+Respond ONLY with valid JSON."""
+
+        response = await client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.7,
+            max_tokens=1500
+        )
+        
+        result_text = response.choices[0].message.content
+        
+        try:
+            result = json.loads(result_text)
+            result['timestamp'] = datetime.utcnow().isoformat()
+            result['omni_status'] = 'active'
+        except:
+            result = {
+                "response": result_text,
+                "type": "general",
+                "omni_status": "active"
+            }
+        
+        return result
+        
+    except Exception as e:
+        logger.error(f"OMNI-GOVERNOR chat error: {str(e)}")
+        return {
+            "error": True,
+            "response": "OMNI-GOVERNOR encountered an error. Please try again.",
+            "details": str(e)
+        }
+
 - System analytics and reports
 - User management insights
 - Module performance analysis
