@@ -1,8 +1,8 @@
 # AI Agents for Amartha.io Modules
-# Using Emergent LLM Key via emergentintegrations
+# Using Emergent LLM Key via OpenAI SDK
 
 import os
-from emergentintegrations import chat_completion
+from openai import AsyncOpenAI
 from typing import Dict, Any, Optional
 import json
 import logging
@@ -10,6 +10,12 @@ import logging
 logger = logging.getLogger(__name__)
 
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY', '')
+
+# Initialize OpenAI client with Emergent key
+client = AsyncOpenAI(
+    api_key=EMERGENT_LLM_KEY,
+    base_url="https://api.openai.com/v1"
+)
 
 # ==================== HEALTH OS AI AGENT ====================
 
