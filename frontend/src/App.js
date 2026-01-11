@@ -769,13 +769,25 @@ const AdminDashboard = () => {
               {aiResponse && (
                 <div className="mt-6 bg-green-500/20 border border-green-500 rounded-lg p-6">
                   <h3 className="text-white font-bold mb-2">AI Response:</h3>
-                  <p className="text-gray-200 whitespace-pre-wrap">{aiResponse.response || aiResponse}</p>
+                  <p className="text-gray-200 whitespace-pre-wrap">
+                    {typeof aiResponse === 'string' ? aiResponse : (aiResponse.response || JSON.stringify(aiResponse, null, 2))}
+                  </p>
                   {aiResponse.recommendations && aiResponse.recommendations.length > 0 && (
                     <div className="mt-4">
                       <h4 className="text-white font-semibold mb-2">Recommendations:</h4>
                       <ul className="list-disc list-inside text-gray-200">
                         {aiResponse.recommendations.map((rec, idx) => (
                           <li key={idx}>{rec}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {aiResponse.data_needed && aiResponse.data_needed.length > 0 && (
+                    <div className="mt-4">
+                      <h4 className="text-white font-semibold mb-2">Data Needed:</h4>
+                      <ul className="list-disc list-inside text-gray-200">
+                        {aiResponse.data_needed.map((data, idx) => (
+                          <li key={idx}>{data}</li>
                         ))}
                       </ul>
                     </div>
