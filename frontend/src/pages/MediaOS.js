@@ -25,7 +25,7 @@ const MediaOS = () => {
     try {
       const token = localStorage.getItem('token');
       const response = await axios.post(
-        `${API}/mediaos/optimize-youtube`,
+        `${API}/mediaos/create-video`,
         formData,
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -53,8 +53,8 @@ const MediaOS = () => {
 
       <div className="container mx-auto px-6 py-12">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-4xl font-bold text-white mb-4">Media Automation</h1>
-          <p className="text-gray-300 mb-8">YouTube optimization & content automation</p>
+          <h1 className="text-4xl font-bold text-white mb-4">AI Video Creator</h1>
+          <p className="text-gray-300 mb-8">Full video creation: Script → Images → Voiceover → Video → Thumbnail → Description</p>
 
           <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 mb-8">
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -140,9 +140,9 @@ const MediaOS = () => {
                 type="submit"
                 disabled={loading}
                 className="w-full py-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg font-semibold text-white hover:opacity-90 transition disabled:opacity-50"
-                data-testid="media-optimize-btn"
+                data-testid="media-create-btn"
               >
-                {loading ? '🎬 AI Optimizing...' : '✨ Optimize for YouTube'}
+                {loading ? '🎬 AI Creating Full Video...' : '✨ Create Complete Video (AI Magic!)'}
               </button>
             </form>
           </div>
@@ -155,7 +155,32 @@ const MediaOS = () => {
                 </div>
               )}
 
-              <h2 className="text-2xl font-bold text-white mb-6">🎬 YouTube Optimization</h2>
+              <h2 className="text-2xl font-bold text-white mb-6">🎬 Video Creation Complete</h2>
+
+              <div className="bg-green-500/20 border border-green-500 rounded-lg p-4 mb-6">
+                <p className="text-white">✅ Video creation process completed successfully!</p>
+              </div>
+
+              {result.data.video_plan && (
+                <div className="mb-6">
+                  <h3 className="text-lg font-bold text-white mb-2">📋 Video Plan</h3>
+                  <p className="text-gray-300 bg-white/10 rounded-lg p-4">{result.data.video_plan}</p>
+                </div>
+              )}
+
+              {result.data.generated_images && result.data.generated_images.length > 0 && (
+                <div className="mb-6">
+                  <h3 className="text-lg font-bold text-white mb-2">🖼️ Generated Images</h3>
+                  <p className="text-gray-300">Created {result.data.generated_images.length} images for video</p>
+                </div>
+              )}
+
+              {result.data.voiceover && (
+                <div className="mb-6">
+                  <h3 className="text-lg font-bold text-white mb-2">🎙️ Voiceover</h3>
+                  <p className="text-gray-300 bg-white/10 rounded-lg p-4">{result.data.voiceover}</p>
+                </div>
+              )}
 
               {result.data.optimized_title && (
                 <div className="mb-6">
