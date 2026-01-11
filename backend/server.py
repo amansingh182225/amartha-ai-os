@@ -25,6 +25,12 @@ from ai_agents import (
     voice_ai_agent,
     media_video_creation_agent
 )
+from omni_agents import (
+    omni_governor_analyze_system,
+    omni_governor_auto_improve,
+    admin_ai_agent,
+    support_ai_agent
+)
 
 
 ROOT_DIR = Path(__file__).parent
@@ -387,6 +393,142 @@ async def get_analytics(current_admin: dict = Depends(get_current_admin)):
         "total_users": total_users,
         "trial_users": trial_users,
         "paid_users": paid_users,
+
+
+# ==================== OMNI-GOVERNOR ROUTES ====================
+
+@api_router.get("/omni/system-analysis")
+async def omni_system_analysis(current_admin: dict = Depends(get_current_admin)):
+    """OMNI-GOVERNOR: Analyze entire system"""
+    
+    # Get all feedback
+    feedback_list = await db.feedback.find({}, {"_id": 0}).to_list(1000)
+    
+    # Get module performance stats
+    module_performance = {}
+    for module in ["healthos", "eduos", "bizos", "creatixos", "cyberos", "voiceos"]:
+        module_feedback = [f for f in feedback_list if f.get("module") == module]
+        if module_feedback:
+            avg_rating = sum(f.get("rating", 0) for f in module_feedback) / len(module_feedback)
+            module_performance[module] = {
+                "total_feedback": len(module_feedback),
+                "avg_rating": round(avg_rating, 2),
+                "usage_count": await db.module_outputs.count_documents({"module": module})
+            }
+    
+    # Get user stats
+    user_stats = {
+        "total_users": await db.users.count_documents({"role": "user"}),
+        "trial_users": await db.users.count_documents({"subscription_plan": "trial"}),
+        "paid_users": await db.users.count_documents({"subscription_plan": {"$ne": "trial"}})
+    }
+    
+    # Run OMNI analysis
+    analysis = await omni_governor_analyze_system(feedback_list, module_performance, user_stats)
+    
+    # Save analysis
+    analysis_record = {
+        "id": str(uuid.uuid4()),
+        "analysis": analysis,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.omni_analyses.insert_one(analysis_record)
+    
+    return {"success": True, "analysis": analysis}
+
+
+@api_router.post("/omni/auto-improve")
+async def omni_auto_improve(
+    module_name: str,
+    issue_description: str,
+    current_admin: dict = Depends(get_current_admin)
+):
+    """OMNI-GOVERNOR: Get improvement suggestions for a module"""
+    
+    # Get recent feedback for this module
+    feedback_samples = await db.feedback.find(
+        {"module": module_name},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(20).to_list(20)
+    
+    improvement_plan = await omni_governor_auto_improve(module_name, issue_description, feedback_samples)
+    
+    return {"success": True, "improvement_plan": improvement_plan}
+
+
+# ==================== ADMIN AI AGENT ROUTES ====================
+
+@api_router.post("/admin/ai-chat")
+async def admin_ai_chat(
+    query: str,
+    current_admin: dict = Depends(get_current_admin)
+):
+    """Admin Super AI Agent: Chat interface"""
+    
+    # Get system context for AI
+    context = {
+        "total_users": await db.users.count_documents({"role": "user"}),
+        "trial_users": await db.users.count_documents({"subscription_plan": "trial"}),
+        "paid_users": await db.users.count_documents({"subscription_plan": {"$ne": "trial"}}),
+        "total_feedback": await db.feedback.count_documents({})
+    }
+    
+    response = await admin_ai_agent(query, context)
+    
+    # Save conversation
+    chat_record = {
+        "id": str(uuid.uuid4()),
+        "admin_id": current_admin["id"],
+        "query": query,
+        "response": response,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.admin_chats.insert_one(chat_record)
+    
+    return {"success": True, "response": response}
+
+
+@api_router.get("/admin/ai-chat/history")
+async def get_admin_chat_history(current_admin: dict = Depends(get_current_admin)):
+    """Get admin AI chat history"""
+    
+    history = await db.admin_chats.find(
+        {"admin_id": current_admin["id"]},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(50).to_list(50)
+    
+    return {"success": True, "history": history}
+
+
+# ==================== SUPPORT AI ROUTES ====================
+
+@api_router.post("/support/query")
+async def support_query(query: str, language: str = "en"):
+    """Public support endpoint (no auth required)"""
+    
+    response = await support_ai_agent(query, language)
+    
+    # Save support ticket
+    ticket_record = {
+        "id": str(uuid.uuid4()),
+        "query": query,
+        "language": language,
+        "response": response,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.support_tickets.insert_one(ticket_record)
+    
+    return {"success": True, "response": response}
+
+
+@api_router.get("/admin/support-tickets")
+async def get_support_tickets(current_admin: dict = Depends(get_current_admin)):
+    """Admin: View all support tickets"""
+    
+    tickets = await db.support_tickets.find({}, {"_id": 0}).sort("created_at", -1).limit(100).to_list(100)
+    
+    return {"success": True, "tickets": tickets, "total": len(tickets)}
+
         "total_feedback": feedback_count
     }
 
