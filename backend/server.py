@@ -467,22 +467,48 @@ async def healthos_analyze(
 @api_router.post("/eduos/create-syllabus")
 async def eduos_create_syllabus(
     subject: str,
-    level: str,
-    learning_goals: str,
+    student_type: Optional[str] = None,
+    grade_class: Optional[str] = None,
+    stream: Optional[str] = None,
+    study_preference: Optional[str] = None,
+    level: str = "beginner",
+    learning_goals: str = "",
     current_user: dict = Depends(get_current_user)
 ):
-    """EduOS: Create personalized learning syllabus"""
+    """EduOS: Create personalized learning syllabus with student verification"""
     
     is_trial = await check_trial_status(current_user)
     
-    result = await edu_ai_agent(subject, level, learning_goals, is_trial)
+    # Enhanced prompt with student verification
+    student_context = f"""
+Student Profile:
+- Type: {student_type or 'General'}
+- Grade/Class: {grade_class or 'Not specified'}
+- Stream/Field: {stream or 'General'}
+- Study Focus: {study_preference or 'Mixed'}
+"""
+    
+    result = await edu_ai_agent(
+        subject=subject, 
+        level=level, 
+        learning_goals=f"{student_context}\n\nGoals: {learning_goals}",
+        is_trial=is_trial
+    )
     
     # Save to database
     syllabus_record = {
         "id": str(uuid.uuid4()),
         "user_id": current_user["id"],
         "module": "eduos",
-        "input_data": {"subject": subject, "level": level, "goals": learning_goals},
+        "input_data": {
+            "subject": subject,
+            "student_type": student_type,
+            "grade_class": grade_class,
+            "stream": stream,
+            "study_preference": study_preference,
+            "level": level,
+            "goals": learning_goals
+        },
         "output_data": result,
         "is_trial": is_trial,
         "created_at": datetime.now(timezone.utc).isoformat()
