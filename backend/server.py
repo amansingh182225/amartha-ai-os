@@ -183,7 +183,7 @@ async def register_user(user_data: UserRegister):
         subscription_plan="trial",
         trial_start=trial_start,
         trial_end=trial_end,
-        modules_access=["healthos", "eduos", "bizos", "creatixos", "cyberos", "voiceos", "mediaos"]
+        modules_access=["healthos", "eduos", "bizos", "creatixos", "cyberos", "voiceos"]
     )
     
     user_dict = user.model_dump()
